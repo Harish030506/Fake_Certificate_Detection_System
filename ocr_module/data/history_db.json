@@ -1,0 +1,160 @@
+[
+    {
+        "id": "92bc272c-8088-40a9-9275-9f5c53d4337e",
+        "uploader_email": "navinnivan54@gmail.com",
+        "uploader_name": "navin",
+        "timestamp": "2026-05-10T16:35:36.871290Z",
+        "filename": "JAVA -  Design Pattern and SOLID Principles Certificate.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "genuine",
+        "confidence": 99.8,
+        "reasons": [
+            "The AI verified this certificate as GENUINE with 99.8% confidence. No significant anomalies detected.",
+            "All checks passed successfully."
+        ]
+    },
+    {
+        "id": "cdcb3447-0857-4a1f-a343-af58ace038e7",
+        "uploader_email": "navinnivan54@gmail.com",
+        "uploader_name": "navin",
+        "timestamp": "2026-05-10T16:34:53.711251Z",
+        "filename": "JAVA -  Design Pattern and SOLID Principles Certificate.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "genuine",
+        "confidence": 99.8,
+        "reasons": [
+            "The AI verified this certificate as GENUINE with 99.8% confidence. No significant anomalies detected.",
+            "All checks passed successfully."
+        ]
+    },
+    {
+        "id": "b30d4b11-d68e-46cf-ab40-6e80b7cc3a7f",
+        "uploader_email": "navinnivan54@gmail.com",
+        "uploader_name": "navin",
+        "timestamp": "2026-05-10T16:30:18.663430Z",
+        "filename": "JAVA -  Design Pattern and SOLID Principles Certificate.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "genuine",
+        "confidence": 99.8,
+        "reasons": [
+            "The AI verified this certificate as GENUINE with 99.8% confidence. No significant anomalies detected.",
+            "All checks passed successfully."
+        ]
+    },
+    {
+        "id": "824bbce5-8d8e-4cb5-98e2-e972b0b06e59",
+        "uploader_email": "navinnivan54@gmail.com",
+        "uploader_name": "navin",
+        "timestamp": "2026-05-10T16:28:30.263675Z",
+        "filename": "JAVA -  Design Pattern and SOLID Principles Certificate.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "genuine",
+        "confidence": 99.8,
+        "reasons": [
+            "The AI verified this certificate as GENUINE with 99.8% confidence. No significant anomalies detected.",
+            "All checks passed successfully."
+        ]
+    },
+    {
+        "id": "d9e613f7-98ef-4b7e-b419-ee66beaafa9c",
+        "uploader_email": "guest",
+        "uploader_name": "Guest",
+        "timestamp": "2026-05-10T16:11:22.079385Z",
+        "filename": "JAVA - JUNIT Certificate.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "genuine",
+        "confidence": 99.7,
+        "reasons": [
+            "The AI verified this certificate as GENUINE with 99.7% confidence. No significant anomalies detected.",
+            "All checks passed successfully."
+        ]
+    },
+    {
+        "id": "1118293b-7cd7-4d09-b894-e86241f3dd29",
+        "uploader_email": "guest",
+        "uploader_name": "Guest",
+        "timestamp": "2026-05-10T16:04:26.247928Z",
+        "filename": "Coursera certificate 1.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "genuine",
+        "confidence": 99.7,
+        "reasons": [
+            "The AI verified this certificate as GENUINE with 99.7% confidence. No significant anomalies detected.",
+            "All checks passed successfully."
+        ]
+    },
+    {
+        "id": "db6f53bb-a93d-4a75-ae49-a71d31b1e3d5",
+        "uploader_email": "admin@certguard.ai",
+        "uploader_name": "Admin User",
+        "timestamp": "2026-05-05T08:58:27.761507Z",
+        "filename": "Coursera certificate 1.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "fake",
+        "confidence": 75.0,
+        "reasons": [
+            "The Binary Classifier predicts this certificate is FAKE with 75.0% confidence based on the following anomaly scores:"
+        ]
+    },
+    {
+        "id": "a772a0a4-9133-4fb8-9b8d-e4be05aa05fc",
+        "uploader_email": "guest",
+        "uploader_name": "Guest",
+        "timestamp": "2026-05-03T07:48:30.662904Z",
+        "filename": "Coursera certificate 1.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "fake",
+        "confidence": 99.4,
+        "reasons": [
+            "The Binary Classifier predicts this certificate is FAKE with 99.4% confidence based on the following anomaly scores:",
+            "CNN detected structural forgery (CNN Score: 0.93)."
+        ]
+    },
+    {
+        "id": "23fbcfef-c6fe-449b-be68-17200b1a06e1",
+        "uploader_email": "guest",
+        "uploader_name": "Guest",
+        "timestamp": "2026-05-03T07:45:10.886460Z",
+        "filename": "Coursera certificate 1.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "fake",
+        "confidence": 99.4,
+        "reasons": [
+            "The Binary Classifier predicts this certificate is FAKE with 99.4% confidence based on the following anomaly scores:",
+            "CNN detected structural forgery (CNN Score: 0.93)."
+        ]
+    },
+    {
+        "id": "36a4d169-f389-478e-a592-a748ef59f934",
+        "uploader_email": "guest",
+        "uploader_name": "Guest",
+        "timestamp": "2026-05-03T07:20:12.572349Z",
+        "filename": "JAVA -  Design Pattern and SOLID Principles Certificate.pdf",
+        "extracted_name": "Unknown",
+        "institution": "Unknown",
+        "degree": "CERTIFICATE",
+        "status": "genuine",
+        "confidence": 99.8,
+        "reasons": [
+            "CNN detected structural forgery (CNN Score: 0.70)."
+        ]
+    }
+]

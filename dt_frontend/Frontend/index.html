@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CertGuard AI — Fake Certificate Detection System</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<div id="toast-container"></div>
+<div class="loading-overlay hidden" id="loading">
+  <div class="spinner" style="width:40px;height:40px;border-width:3px"></div>
+  <div class="loading-text" id="loading-text">Analyzing certificate...</div>
+</div>
+
+<!-- ══ AUTH: LOGIN ══ -->
+<div id="page-login" class="auth-wrap">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+      </div>
+      <h1 class="auth-title">Welcome back</h1>
+      <p class="auth-sub">Sign in to CertGuard AI</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email address</label>
+      <input class="form-input" id="login-email" type="email" placeholder="you@example.com" value="admin@certguard.ai">
+      <div class="form-error" id="login-email-err">Please enter a valid email</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="login-pass" type="password" placeholder="••••••••" value="password123">
+      <div class="form-error" id="login-pass-err">Password must be at least 8 characters</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <select class="form-input form-select" id="login-role">
+        <option value="admin">Admin</option>
+        <option value="recruiter">Recruiter</option>
+        <option value="student">Student</option>
+      </select>
+    </div>
+    <div style="display:flex;justify-content:flex-end;margin-bottom:20px">
+      <a class="form-link">Forgot password?</a>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px" onclick="doLogin()">Sign In</button>
+    <div class="auth-footer">Don't have an account? <a class="form-link" onclick="showPage('signup')">Create one</a></div>
+  </div>
+</div>
+
+<!-- ══ AUTH: SIGNUP ══ -->
+<div id="page-signup" class="auth-wrap" style="display:none">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h1 class="auth-title">Create account</h1>
+      <p class="auth-sub">Join CertGuard AI</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Full name</label>
+      <input class="form-input" id="su-name" type="text" placeholder="Jane Smith">
+      <div class="form-error" id="su-name-err">Name is required</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Email address</label>
+      <input class="form-input" id="su-email" type="email" placeholder="you@example.com">
+      <div class="form-error" id="su-email-err">Please enter a valid email</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Password</label>
+      <input class="form-input" id="su-pass" type="password" placeholder="Min 8 characters">
+      <div class="form-error" id="su-pass-err">Password must be at least 8 characters</div>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Role</label>
+      <select class="form-input form-select" id="su-role">
+        <option value="student">Student</option>
+        <option value="recruiter">Recruiter</option>
+        <option value="admin">Admin</option>
+      </select>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;margin-top:8px" id="signup-btn" onclick="doSignup()">Create Account</button>
+    <div class="auth-footer">Already have an account? <a class="form-link" onclick="showPage('login')">Sign in</a></div>
+  </div>
+</div>
+
+<!-- ══ AUTH: OTP VERIFY ══ -->
+<div id="page-otp" class="auth-wrap" style="display:none">
+  <div class="auth-card">
+    <div class="auth-header">
+      <div class="auth-logo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+      </div>
+      <h1 class="auth-title">Verify Email</h1>
+      <p class="auth-sub" id="otp-subtext">Enter the 6-digit code sent to your email.</p>
+    </div>
+    <div class="form-group">
+      <label class="form-label">Security Code</label>
+      <input class="form-input" id="otp-code" type="text" placeholder="123456" maxlength="6" style="text-align:center;font-size:24px;letter-spacing:4px">
+      <div class="form-error" id="otp-code-err">Invalid code</div>
+    </div>
+    <button class="btn btn-primary" style="width:100%;justify-content:center;padding:12px;margin-top:8px" id="verify-btn" onclick="doVerifyOTP()">Verify & Continue</button>
+  </div>
+</div>
+
+<!-- ══ MAIN APP ══ -->
+<div id="app" style="display:none">
+  <div class="app">
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-logo">
+        <div class="logo-mark">
+          <div class="logo-icon">
+            <svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+          </div>
+          <div>
+            <div class="logo-text">CertGuard</div>
+            <div class="logo-sub">AI Detection</div>
+          </div>
+        </div>
+      </div>
+      <nav class="sidebar-nav">
+        <div class="nav-section">
+          <div class="nav-label">Main</div>
+          <div class="nav-item active" onclick="navTo('dashboard',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+            Dashboard
+          </div>
+          <div class="nav-item" onclick="navTo('upload',this)" id="nav-upload">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload Certificate
+          </div>
+          <div class="nav-item" onclick="navTo('result',this)" id="nav-result">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+            Analysis Result
+          </div>
+          <div class="nav-item" onclick="navTo('history',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12a9 9 0 109 9"/><polyline points="3 3 3 12 12 12"/></svg>
+            History
+            <span class="nav-badge">0</span>
+          </div>
+        </div>
+        <div class="nav-section" id="admin-nav">
+          <div class="nav-label">Admin</div>
+          <div class="nav-item" onclick="navTo('review',this)" id="nav-review">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="9" y1="13" x2="15" y2="13"/><line x1="9" y1="17" x2="15" y2="17"/></svg>
+            Manual Review
+            <span class="nav-badge">0</span>
+          </div>
+          <div class="nav-item" onclick="navTo('users',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/></svg>
+            User Management
+          </div>
+        </div>
+        <div class="nav-section">
+          <div class="nav-label">Account</div>
+          <div class="nav-item" onclick="navTo('profile',this)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            Profile
+          </div>
+        </div>
+      </nav>
+      <div class="sidebar-footer">
+        <div class="user-card" onclick="navTo('profile',null)">
+          <div class="avatar" id="sb-avatar">A</div>
+          <div class="user-info">
+            <div class="user-name" id="sb-name">Admin User</div>
+            <div class="user-role" id="sb-role">Administrator</div>
+          </div>
+          <div class="dark-toggle" onclick="event.stopPropagation();toggleDark()" title="Toggle theme">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main">
+      <header class="topbar">
+        <div class="hamburger" onclick="toggleSidebar()">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+        </div>
+        <div>
+          <div class="topbar-title" id="topbar-title">Dashboard</div>
+          <div class="topbar-subtitle" id="topbar-sub">Overview of certificate activity</div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" onclick="navTo('upload',null)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            Upload
+          </button>
+          <button class="btn btn-ghost" onclick="doLogout()">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+            Logout
+          </button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <div id="page-dashboard" class="page active">
+        
+        <!-- Welcome Banner -->
+        <div class="card" style="margin-bottom: 24px; background: linear-gradient(135deg, rgba(79, 110, 247, 0.1) 0%, rgba(79, 110, 247, 0.02) 100%); border: 1px solid rgba(79, 110, 247, 0.1); border-top: 4px solid var(--accent);">
+          <div style="display: flex; flex-direction: column; align-items: center; text-align: center; gap: 12px; padding: 12px 0;">
+            <div style="display: flex; align-items: center; justify-content: center; gap: 14px;">
+              <div style="background: rgba(79, 110, 247, 0.2); padding: 10px; border-radius: 50%; color: var(--accent); display: flex;">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              </div>
+              <h2 style="margin: 0; font-family: var(--font-serif); font-size: 26px; color: var(--text); text-transform: uppercase; letter-spacing: 0.05em;">WELCOME TO CERTGUARD</h2>
+            </div>
+            <p style="margin: 0 auto; font-size: 13.5px; color: var(--text2); line-height: 1.6; max-width: 900px;">
+                CertGuard is an intelligent, automated system designed to instantly verify the authenticity of academic certificates. 
+                Whether you are a recruiter screening candidates or an administrator verifying records, simply upload a document to our platform. We will cross-check the institutional details, analyze the visual formatting for tampering, and ensure the document is genuine in seconds.
+            </div>
+        </div>
+
+        <div class="stats-grid">
+          <div class="stat-card blue" onclick="navTo('history',null)">
+            <div class="stat-icon blue"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>
+            <div class="stat-val">0</div>
+            <div class="stat-label">Total Uploaded</div>
+            <div class="stat-delta up">—</div>
+          </div>
+          <div class="stat-card green">
+            <div class="stat-icon green"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg></div>
+            <div class="stat-val">0</div>
+            <div class="stat-label">Verified Genuine</div>
+            <div class="stat-delta up">—</div>
+          </div>
+          <div class="stat-card red" onclick="navTo('review',null)">
+            <div class="stat-icon red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg></div>
+            <div class="stat-val">0</div>
+            <div class="stat-label">Detected Fake</div>
+            <div class="stat-delta down">—</div>
+          </div>
+          <div class="stat-card yellow" onclick="navTo('review',null)">
+            <div class="stat-icon yellow"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg></div>
+            <div class="stat-val">0</div>
+            <div class="stat-label">Pending Review</div>
+            <div class="stat-delta down">—</div>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div>
+            <div class="section-header">
+              <div><div class="section-title">Recent Activity</div><div class="section-sub">Last 24 hours</div></div>
+            </div>
+            <div class="activity-list" id="activity-list"></div>
+          </div>
+          <div>
+            <div class="section-header">
+              <div><div class="section-title">Detection Breakdown</div><div class="section-sub">This month</div></div>
+            </div>
+            <div class="card">
+              <div style="margin-bottom:20px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:13px">Genuine Certificates</span>
+                  <span style="font-size:13px;font-weight:600;color:var(--green)">0.0%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill green" style="width:0%"></div></div>
+              </div>
+              <div style="margin-bottom:20px">
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:13px">Fake Detected</span>
+                  <span style="font-size:13px;font-weight:600;color:var(--red)">0.0%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill red" style="width:0%"></div></div>
+              </div>
+              <div>
+                <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px">
+                  <span style="font-size:13px">Awaiting Manual Review</span>
+                  <span style="font-size:13px;font-weight:600;color:var(--yellow)">0.0%</span>
+                </div>
+                <div class="progress-bar"><div class="progress-fill" style="width:0%;background:linear-gradient(90deg,var(--yellow),#f7d66e)"></div></div>
+              </div>
+              <div class="divider"></div>
+              <div style="display:flex;gap:16px;font-size:12px;color:var(--text2)">
+                <div>🏫 Top flagged: <strong style="color:var(--text)">MIT</strong></div>
+                <div>📅 Avg. analysis: <strong style="color:var(--text)">1.4s</strong></div>
+              </div>
+            </div>
+            <div style="margin-top:20px">
+              <div class="highlight-box">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <p>Drag and drop a certificate on the Upload page for instant AI-powered verification. Results in under 2 seconds.</p>
+              </div>
+              <button class="btn btn-primary" style="margin-top:12px;width:100%;justify-content:center" onclick="navTo('upload',null)">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                Upload a Certificate
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- UPLOAD -->
+      <div id="page-upload" class="page">
+        <div style="max-width:640px">
+          <div class="section-header" style="margin-bottom:24px">
+            <div><div class="section-title">Upload Certificate</div><div class="section-sub">AI-powered analysis in seconds</div></div>
+          </div>
+          <div class="upload-zone" id="upload-zone" onclick="document.getElementById('file-input').click()">
+            <input type="file" id="file-input" accept=".pdf,.jpg,.jpeg,.png" onchange="handleFileSelect(this)">
+            <div class="upload-icon" id="upload-icon">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+            </div>
+            <div class="upload-title">Drop your certificate here</div>
+            <div class="upload-sub">or click to browse files<br>Supported formats listed below</div>
+            <div class="upload-types">
+              <span class="type-badge">PDF</span>
+              <span class="type-badge">JPG</span>
+              <span class="type-badge">PNG</span>
+            </div>
+          </div>
+          <div id="file-info" style="display:none" class="file-info">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            <div class="file-info-content">
+              <div class="file-name" id="file-name-display">certificate.pdf</div>
+              <div class="file-size" id="file-size-display">2.4 MB</div>
+            </div>
+            <div class="remove-file" onclick="clearFile()">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </div>
+          </div>
+          <div id="preview-section" style="display:none;margin-top:20px">
+            <div class="preview-wrap">
+              <div class="preview-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span style="font-size:13px;font-weight:500">Preview</span>
+              </div>
+              <div class="preview-body">
+                <img id="preview-img" class="preview-img" style="display:none">
+                <iframe id="preview-pdf" style="display:none;width:100%;height:400px;border:none;border-radius:6px"></iframe>
+                <div id="preview-pdf-placeholder" style="text-align:center;color:var(--text3)">
+                  <svg width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 12px;display:block"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <div style="font-size:13px">PDF document ready for analysis</div>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div style="display:flex;gap:12px;margin-top:20px" id="upload-actions">
+            <button class="btn btn-ghost" onclick="clearFile()" style="flex:1;justify-content:center">Clear</button>
+            <button class="btn btn-primary" onclick="doUpload()" style="flex:2;justify-content:center" id="upload-btn" disabled>
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M9 12l2 2 4-4"/></svg>
+              Analyze Certificate
+            </button>
+          </div>
+          <div style="margin-top:28px">
+            <div class="card card-sm">
+              <div style="font-size:12px;color:var(--text3);margin-bottom:10px;text-transform:uppercase;letter-spacing:.06em">What we check</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)"><span style="color:var(--green)">✓</span> Digital watermarks</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)"><span style="color:var(--green)">✓</span> Metadata analysis</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)"><span style="color:var(--green)">✓</span> Font consistency</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)"><span style="color:var(--green)">✓</span> Institution registry</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)"><span style="color:var(--green)">✓</span> Seal verification</div>
+                <div style="display:flex;align-items:center;gap:8px;font-size:13px;color:var(--text2)"><span style="color:var(--green)">✓</span> AI anomaly detection</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- RESULT -->
+      <div id="page-result" class="page">
+        <div class="grid-2">
+          <div>
+            <div class="result-hero">
+              <div class="result-verdict" id="result-verdict-icon">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 11-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+              </div>
+              <div>
+                <div class="result-title" id="result-title">Genuine Certificate</div>
+                <div class="result-conf" id="result-conf">Confidence: 96.4%</div>
+                <div id="result-badge"></div>
+              </div>
+            </div>
+            <div class="card" style="margin-bottom:20px">
+              <div style="font-size:13px;font-weight:500;margin-bottom:14px;color:var(--text2)">Confidence Score</div>
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+                <span style="font-size:13px">Analysis confidence</span>
+                <span style="font-size:15px;font-weight:600;color:var(--green)" id="conf-score">96.4%</span>
+              </div>
+              <div class="progress-bar" style="height:10px">
+                <div class="progress-fill green" id="conf-bar" style="width:96%"></div>
+              </div>
+              <div style="display:flex;justify-content:space-between;margin-top:6px;font-size:11px;color:var(--text3)">
+                <span>0%</span><span>Threshold: 70%</span><span>100%</span>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:13px;font-weight:500;margin-bottom:14px;color:var(--text2)">Extracted Fields</div>
+              <div class="fields-grid" id="fields-grid"></div>
+            </div>
+          </div>
+          <div>
+            <div class="preview-wrap" style="margin-bottom:20px">
+              <div class="preview-header">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="var(--accent2)" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span style="font-size:13px;font-weight:500">Certificate Preview</span>
+                <span class="badge badge-blue" style="margin-left:auto;font-size:11px" id="result-file-type">PDF</span>
+              </div>
+              <div class="preview-body" style="min-height:260px">
+                <img id="result-preview-img" style="display:none;width:100%;height:auto;border-radius:6px">
+                <iframe id="result-preview-pdf" style="display:none;width:100%;height:400px;border:none;border-radius:6px"></iframe>
+                <div id="result-preview-placeholder" style="text-align:center;color:var(--text3)">
+                  <svg width="64" height="64" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" style="margin:0 auto 12px;display:block;opacity:.3"><path d="M14 2H6a2 2 0 00-2 2v16a2 2 0 002 2h12a2 2 0 002-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                  <div style="font-size:13px" id="result-filename">sample_certificate.pdf</div>
+                  <div style="font-size:11px;margin-top:4px;color:var(--text3)" id="result-filesize">2.4 MB</div>
+                </div>
+              </div>
+            </div>
+            <div class="card">
+              <div style="font-size:13px;font-weight:500;margin-bottom:14px;color:var(--text2)">Verification Checks</div>
+              <div id="checks-list"></div>
+              <div class="divider"></div>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="btn btn-ghost" style="font-size:12px" onclick="showToast('Report download started','success')">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                  Download Report
+                </button>
+                <button class="btn btn-ghost" style="font-size:12px" onclick="navTo('upload',null)">Upload Another</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORY -->
+      <div id="page-history" class="page">
+        <div class="table-wrap">
+          <div class="card" style="padding:0;overflow:hidden">
+            <div style="padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between">
+              <div><div class="section-title" style="font-size:16px">Certificate History</div><div class="section-sub">All submissions</div></div>
+              <div id="history-badge" class="badge badge-blue">0 Records</div>
+            </div>
+            <table>
+              <thead><tr><th>Certificate</th><th>Institution</th><th>Submitted</th><th>Status</th><th>Confidence</th><th>Actions</th></tr></thead>
+              <tbody id="history-tbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- MANUAL REVIEW -->
+      <div id="page-review" class="page">
+        <div class="section-header">
+          <div><div class="section-title">Manual Review Queue</div><div class="section-sub">Flagged for human verification</div></div>
+          <div id="review-badge" class="badge badge-red">0 Pending</div>
+        </div>
+        <div class="review-grid" id="review-grid"></div>
+      </div>
+
+      <!-- USERS -->
+      <div id="page-users" class="page">
+        <div class="card" style="padding:0;overflow:hidden">
+          <div style="padding:20px 24px;border-bottom:1px solid var(--border)">
+            <div class="section-title" style="font-size:16px">User Management</div>
+            <div class="section-sub">All registered accounts</div>
+          </div>
+          <table>
+            <thead><tr><th>User</th><th>Email</th><th>Role</th><th>Uploads</th><th>Joined</th><th>Actions</th></tr></thead>
+            <tbody id="users-tbody">
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PROFILE -->
+      <div id="page-profile" class="page">
+        <div class="profile-hero">
+          <div class="profile-avatar" id="profile-avatar">A</div>
+          <div>
+            <div class="profile-name" id="profile-name">Admin User</div>
+            <div class="profile-email" id="profile-email">admin@certguard.ai</div>
+            <span class="role-tag admin" id="profile-role-tag">Admin</span>
+          </div>
+          <div style="margin-left:auto;display:flex;gap:8px">
+            <button class="btn btn-ghost">Edit Profile</button>
+            <button class="btn btn-danger" onclick="doLogout()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 01-2-2V5a2 2 0 012-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+              Sign Out
+            </button>
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div style="font-size:13px;font-weight:600;margin-bottom:16px;color:var(--text2)">Account Details</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div><div class="field-label">Full Name</div><div class="field-val" id="pd-name">Admin User</div></div>
+              <div><div class="field-label">Email</div><div class="field-val" id="pd-email">admin@certguard.ai</div></div>
+              <div><div class="field-label">Role</div><div class="field-val" id="pd-role">Administrator</div></div>
+              <div><div class="field-label">Member Since</div><div class="field-val">January 2024</div></div>
+            </div>
+          </div>
+          <div class="card">
+            <div style="font-size:13px;font-weight:600;margin-bottom:16px;color:var(--text2)">Activity Summary</div>
+            <div style="display:flex;flex-direction:column;gap:14px">
+              <div><div class="field-label">Certificates Uploaded</div><div class="field-val">248</div></div>
+              <div><div class="field-label">Fake Detected</div><div class="field-val" style="color:var(--red)">31</div></div>
+              <div><div class="field-label">Pending Reviews</div><div class="field-val" style="color:var(--yellow)">3</div></div>
+              <div><div class="field-label">Last Login</div><div class="field-val">Today, 09:41 AM</div></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

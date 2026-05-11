@@ -1,0 +1,22 @@
+{
+    "admin@certguard.ai": {
+        "name": "Admin User",
+        "role": "admin",
+        "password_hash": "ef92b778bafe771e89245b89ecbc08a44a4e166c06659911881f383d4473e94f"
+    },
+    "harish.m030506@gmail.com": {
+        "name": "Harish M",
+        "role": "admin",
+        "password_hash": "6bb2cb51cf1ddbf55da6bf04e3bc071c34c930ac0c60d5a49c2f0c59c1407fa7"
+    },
+    "mailsumma83@gmail.com": {
+        "name": "Summa",
+        "role": "recruiter",
+        "password_hash": "15673d4a7efa07e68efdcb7a1895b451261320d5d5dcd2cb89b7284153c2efad"
+    },
+    "navinnivan54@gmail.com": {
+        "name": "navin",
+        "role": "recruiter",
+        "password_hash": "d33b659d4c4557602cb6eca269dc056d16f0dd2ebb6858089ae1f37c3ac75a8f"
+    }
+}
